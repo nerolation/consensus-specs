@@ -201,6 +201,18 @@ When a block transitions from `NOT_VALIDATED` -> `INVALIDATED`, all
 When a block transitions from the `NOT_VALIDATED` state, it is removed from the
 set of `opt_store.optimistic_roots`.
 
+These transitions are driven by the responses an execution engine returns for a
+block's payload. A consensus engine MUST NOT assume that a `NOT_VALIDATED` block
+will be resolved to `VALID` or `INVALIDATED` solely through subsequent fork
+choice updates or through the execution engine's own peer-to-peer sync. An
+execution engine may be unable to obtain a payload by its own means, for example
+while it reconstructs state for a reorganisation that stays within the range of
+blocks it retains locally, or while it is isolated from execution-layer peers.
+Therefore, for a `NOT_VALIDATED` block that remains on the consensus engine's
+canonical chain, the consensus engine MUST re-notify the execution engine of the
+block's payload (via `notify_new_payload`) until the engine returns `VALID` or
+`INVALIDATED`.
+
 When a "merge block" (i.e. the first block which enables execution in a chain)
 is declared to be `VALID` by an execution engine (either directly or
 indirectly), the full
